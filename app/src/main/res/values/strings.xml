@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Frameup</string>
+    <string name="capture_button_text">📸</string>
+
+    <string name="flash_button_description">플래시 켜기/끄기 전환</string>
+    <string name="gallery_button_description">갤러리 열기</string>
+</resources>
