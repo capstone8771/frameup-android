@@ -1,0 +1,12 @@
+# Git에게 "이게 텍스트 파일인지 자동으로 감지해라"고 명령
+* text=auto
+
+# [핵심 규칙]
+# GitHub에 push할 때, 모든 줄바꿈(eol)을 LF(맥 방식)로 강제 통일
+*.kt text eol=lf
+*.java text eol=lf
+*.xml text eol=lf
+*.gradle text eol=lf
+*.kts text eol=lf
+*.md text eol=lf
+*.py text eol=lf
