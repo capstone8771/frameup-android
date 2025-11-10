@@ -34,6 +34,7 @@ import retrofit2.Response
 class MainActivity : AppCompatActivity() {
 
     private lateinit var viewFinder: PreviewView
+    private lateinit var graphicOverlay: GraphicOverlay
     private lateinit var captureButton: Button
 
     private lateinit var flashButton: ImageButton
@@ -45,7 +46,7 @@ class MainActivity : AppCompatActivity() {
     private var flashMode = ImageCapture.FLASH_MODE_OFF
     private var camera: Camera? = null
 
-    // --- 권한 요청 및 확인 로직 (onCreate보다 위로 이동하여 Unresolved reference 해결) ---
+    // --- 권한 요청 및 확인 로직 ---
     private fun allPermissionsGranted() = REQUIRED_PERMISSIONS.all {
         ContextCompat.checkSelfPermission(baseContext, it) == PackageManager.PERMISSION_GRANTED
     }
@@ -67,11 +68,12 @@ class MainActivity : AppCompatActivity() {
 
         // 1. UI 요소 초기화
         viewFinder = findViewById(R.id.viewFinder)
+        graphicOverlay = findViewById(R.id.graphicOverlay)
         captureButton = findViewById(R.id.captureButton)
         flashButton = findViewById(R.id.flashButton)
         galleryButton = findViewById(R.id.galleryButton)
 
-        // 2. 권한 확인 및 카메라 시작
+        // 2. 권한 확인 및 카메라 시작 (원래 로직으로 복원)
         if (allPermissionsGranted()) {
             startCamera()
         } else {
@@ -200,16 +202,20 @@ class MainActivity : AppCompatActivity() {
                 .setFlashMode(flashMode)
                 .build()
 
-            // Select back camera as a default
+            val imageAnalysis = ImageAnalysis.Builder()
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .build()
+                .also {
+                    it.setAnalyzer(cameraExecutor, SelfieSegmentationAnalyzer(graphicOverlay))
+                }
+
             val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
 
             try {
-                // Unbind use cases before rebinding
                 cameraProvider.unbindAll()
 
-                // Bind use cases to camera
                 camera = cameraProvider.bindToLifecycle(
-                    this, cameraSelector, preview, imageCapture)
+                    this, cameraSelector, preview, imageCapture, imageAnalysis)
 
             } catch(exc: Exception) {
                 Log.e("CameraX", "Use case binding failed", exc)
@@ -221,7 +227,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        cameraExecutor.shutdown()
+        if (::cameraExecutor.isInitialized) {
+            cameraExecutor.shutdown()
+        }
     }
 
     companion object {

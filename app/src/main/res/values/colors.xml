@@ -7,4 +7,7 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- 💡 반투명 오버레이를 위한 색상 (50% 투명한 검정색) -->
+    <color name="black_overlay">#80000000</color>
 </resources>

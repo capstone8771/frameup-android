@@ -58,6 +58,10 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:1.3.3")
     implementation("androidx.camera:camera-view:1.3.3")
 
+    // ML Kit dependencies for Pose Detection and Selfie Segmentation
+    implementation("com.google.mlkit:pose-detection:18.0.0-beta4")
+    implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta5")
+
     // Retrofit dependencies
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
@@ -79,7 +83,7 @@ dependencies {
     // 툴링 라이브러리는 debugImplementation 스코프에 추가
     debugImplementation("androidx.compose.ui:ui-tooling-preview:$composeVersion")
     debugImplementation("androidx.compose.ui:ui-tooling:$composeVersion")
-    // ---------------------------------------------
+    // --------------------------------------------
 
     // Testing
     testImplementation("junit:junit:4.13.2")
