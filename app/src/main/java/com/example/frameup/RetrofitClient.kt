@@ -8,9 +8,8 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    // 💡 1. 서버 주소 (ngrok HTTPS 주소 사용)
-    // 이 주소를 서버가 현재 사용하는 ngrok 주소로 정확히 변경해야 합니다.
-    private const val BASE_URL = "https://unreleased-kelle-unintensive.ngrok-free.dev/"
+    // 💡 1. 서버 주소 (새로운 백엔드 서버 주소로 변경됨)
+    private const val BASE_URL = "https://frameup-backend-1038696021765.asia-northeast3.run.app/"
 
     // 2. OkHttpClient 설정: 로깅 인터셉터 추가
     // 요청/응답의 상세 내용을 Logcat에서 볼 수 있게 해줍니다.
