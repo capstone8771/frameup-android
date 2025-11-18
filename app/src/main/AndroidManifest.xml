@@ -2,13 +2,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- 카메라 및 인터넷 권한 -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-feature android:name="android.hardware.camera" android:required="true" />
 
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+    <!-- 카메라는 반드시 있어야 사용하는 앱임 -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="true" />
+
+    <!-- 외부 저장소 권한 (안드로이드 10 이상에서는 scoped storage 권장) -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
 
     <application
@@ -23,7 +31,17 @@
         android:networkSecurityConfig="@xml/network_security_config"
         tools:targetApi="34">
 
-        <!-- 💡 ML Kit 모델 자동 다운로드 설정 (이 부분이 추가되었습니다) -->
+        <!--
+            🚩 만약 FrameUpApp(Application) 클래스를 만들었으면 아래 속성을 추가하세요:
+            android:name=".FrameUpApp"
+
+            예:
+            <application
+                android:name=".FrameUpApp"
+                ... >
+        -->
+
+        <!-- ML Kit 모델 자동 다운로드 설정 -->
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"
             android:value="segmentation_selfie,pose" />
@@ -40,6 +58,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
     </application>
 
 </manifest>

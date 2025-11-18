@@ -1,18 +1,23 @@
-package com.example.frameup
+package com.example.frameup.network
 
-import com.example.frameup.models.ApiResponse
-import okhttp3.MultipartBody
-import retrofit2.Call
-import retrofit2.http.Multipart
+import com.example.frameup.models.BasicResponse
+import com.example.frameup.models.LoginRequest
+import com.example.frameup.models.LoginResponse
+import com.example.frameup.models.SignUpRequest
+import retrofit2.http.Body
 import retrofit2.http.POST
-import retrofit2.http.Part
 
 interface ApiService {
-    // 💡 "upload"는 서버의 실제 엔드포인트 경로와 일치해야 합니다.
-    @Multipart
-    @POST("upload")
-    fun uploadImage(
-        // "image"는 서버가 파일을 받을 때 사용하는 필드 이름과 일치해야 합니다.
-        @Part image: MultipartBody.Part
-    ): Call<ApiResponse>
+
+    // 로그인
+    @POST("auth/login")   // ⚠️ 실제 서버 경로에 맞게 나중에 수정 가능
+    suspend fun login(
+        @Body request: LoginRequest
+    ): LoginResponse      // ✅ ApiResponse 제거
+
+    // 회원가입
+    @POST("auth/signup")  // ⚠️ 실제 서버 경로에 맞게 나중에 수정 가능
+    suspend fun signUp(
+        @Body request: SignUpRequest
+    ): BasicResponse      // ✅ ApiResponse 제거
 }

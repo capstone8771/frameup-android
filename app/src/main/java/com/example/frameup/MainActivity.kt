@@ -20,9 +20,12 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.exifinterface.media.ExifInterface
+import androidx.lifecycle.lifecycleScope   // ✅ 추가
+import com.example.frameup.models.LoginRequest   // ✅ 추가
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.Segmentation
 import com.google.mlkit.vision.segmentation.selfie.SelfieSegmenterOptions
+import kotlinx.coroutines.launch              // ✅ 추가
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -42,7 +45,9 @@ class MainActivity : AppCompatActivity() {
     private var flashMode = ImageCapture.FLASH_MODE_OFF
     private var camera: Camera? = null
 
-    private val requestPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
         if (allPermissionsGranted()) {
             startCamera()
         } else {
@@ -76,6 +81,35 @@ class MainActivity : AppCompatActivity() {
         galleryButton.setOnClickListener { openGallery() }
 
         cameraExecutor = Executors.newSingleThreadExecutor()
+
+        // ✅ 앱이 켜질 때 로그인 API 한 번 테스트
+        testLoginApi()
+    }
+
+    /**
+     * 🔍 서버 로그인 API 테스트용 함수
+     * 앱이 켜질 때 한 번 호출해서 로그로 응답을 확인한다.
+     */
+    private fun testLoginApi() {
+        lifecycleScope.launch {
+            try {
+                // ⚠️ 여기에 실제 서버에 존재하는 계정 정보가 있으면 더 좋음
+                val request = LoginRequest(
+                    email = "test@test.com",
+                    password = "1234"
+                )
+
+                val response = RetrofitClient.authApi.login(request)
+
+                Log.d(TAG, "✅ [LOGIN TEST] success = ${response.success}")
+                Log.d(TAG, "✅ [LOGIN TEST] message = ${response.message}")
+                Log.d(TAG, "✅ [LOGIN TEST] token   = ${response.token}")
+                Log.d(TAG, "✅ [LOGIN TEST] userId  = ${response.userId}")
+                Log.d(TAG, "✅ [LOGIN TEST] nickname= ${response.nickname}")
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ [LOGIN TEST] 에러 발생: ${e.message}", e)
+            }
+        }
     }
 
     private fun takePhoto() {
@@ -83,7 +117,8 @@ class MainActivity : AppCompatActivity() {
 
         val photoFile = File(
             externalMediaDirs.firstOrNull(),
-            SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.US).format(System.currentTimeMillis()) + ".jpg"
+            SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.US)
+                .format(System.currentTimeMillis()) + ".jpg"
         )
 
         val outputOptions = ImageCapture.OutputFileOptions.Builder(photoFile).build()
@@ -101,7 +136,12 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(baseContext, msg, Toast.LENGTH_SHORT).show()
                     Log.d(TAG, msg)
 
-                    MediaScannerConnection.scanFile(baseContext, arrayOf(photoFile.absolutePath), null, null)
+                    MediaScannerConnection.scanFile(
+                        baseContext,
+                        arrayOf(photoFile.absolutePath),
+                        null,
+                        null
+                    )
                     runTemplateAnalysis(photoFile)
                 }
             }
@@ -111,7 +151,10 @@ class MainActivity : AppCompatActivity() {
     private fun runTemplateAnalysis(photoFile: File) {
         val initialBitmap = BitmapFactory.decodeFile(photoFile.absolutePath)
         val exifInterface = ExifInterface(photoFile.absolutePath)
-        val orientation = exifInterface.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED)
+        val orientation = exifInterface.getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_UNDEFINED
+        )
 
         val matrix = Matrix()
         when (orientation) {
@@ -120,7 +163,15 @@ class MainActivity : AppCompatActivity() {
             ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
         }
 
-        val bitmap = Bitmap.createBitmap(initialBitmap, 0, 0, initialBitmap.width, initialBitmap.height, matrix, true)
+        val bitmap = Bitmap.createBitmap(
+            initialBitmap,
+            0,
+            0,
+            initialBitmap.width,
+            initialBitmap.height,
+            matrix,
+            true
+        )
         val image = InputImage.fromBitmap(bitmap, 0)
 
         val segmenterOptions = SelfieSegmenterOptions.Builder()
@@ -160,7 +211,8 @@ class MainActivity : AppCompatActivity() {
 
                 cameraProvider.unbindAll()
                 camera = cameraProvider.bindToLifecycle(
-                    this, cameraSelector, preview, imageCapture)
+                    this, cameraSelector, preview, imageCapture
+                )
 
             } catch (exc: Exception) {
                 Log.e(TAG, "카메라 시작 실패", exc)
@@ -193,15 +245,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openGallery() {
-        val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+        val intent =
+            Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
         galleryLauncher.launch(intent)
     }
 
-    private val galleryLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == RESULT_OK) {
-            Toast.makeText(this, "갤러리 이미지 선택됨", Toast.LENGTH_SHORT).show()
+    private val galleryLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                Toast.makeText(this, "갤러리 이미지 선택됨", Toast.LENGTH_SHORT).show()
+            }
         }
-    }
 
     override fun onDestroy() {
         super.onDestroy()

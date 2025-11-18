@@ -1,5 +1,3 @@
-// app/build.gradle.kts
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -35,7 +33,8 @@ android {
     }
 
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.1" // 사용 중인 Kotlin 버전에 맞게 설정
+        // 사용 중인 Kotlin/Compose 버전에 맞게 설정
+        kotlinCompilerExtensionVersion = "1.5.1"
     }
 
     compileOptions {
@@ -62,23 +61,27 @@ dependencies {
     implementation("com.google.mlkit:pose-detection:18.0.0-beta4")
     implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta5")
 
-    // Retrofit dependencies
+    // Retrofit dependencies (서버 통신)
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+
+    // 🔹 Coroutines (비동기 네트워크 호출용) - 새로 추가된 부분
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
     // Kotlin KTX and Core
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.12.0")
 
-    // --- 💡 Compose 종속성 (새로 추가/수정됨) ---
+    // --- 💡 Compose 종속성 ---
     // Compose 버전 명시
     val composeVersion = "1.6.0"
 
     // 핵심 Compose 라이브러리
     implementation("androidx.compose.ui:ui:$composeVersion")
-    implementation("androidx.compose.material3:material3:1.2.1") // Material 3는 별도 버전을 가질 수 있음
+    implementation("androidx.compose.material3:material3:1.2.1") // Material 3는 별도 버전일 수 있음
 
     // 툴링 라이브러리는 debugImplementation 스코프에 추가
     debugImplementation("androidx.compose.ui:ui-tooling-preview:$composeVersion")
